@@ -37,6 +37,9 @@ from .ir_imports import (
     Float8E5M2FNUZType,
 )
 
+OCP_FLOAT8_E8M0FNU = getattr(torch, "float8_e8m0fnu", None)
+OCP_FLOAT4_E2M1FN_X2 = getattr(torch, "float4_e2m1fn_x2", None)
+
 # We need the inverse of the TORCH_DTYPE_TO_MLIR_TYPE_ASM table.
 MLIR_TYPE_ASM_TO_TORCH_DTYPE = {v: k for k, v in TORCH_DTYPE_TO_MLIR_TYPE_ASM.items()}
 
@@ -63,6 +66,10 @@ TORCH_DTYPE_TO_IREE_TYPE: dict[torch.dtype, Callable[[], IrType]] = {
     torch.float8_e5m2: lambda: Float8E5M2Type.get(),
     torch.float8_e5m2fnuz: lambda: Float8E5M2FNUZType.get(),
 }
+if OCP_FLOAT8_E8M0FNU is not None:
+    TORCH_DTYPE_TO_IREE_TYPE[OCP_FLOAT8_E8M0FNU] = lambda: IntegerType.get_signless(8)
+if OCP_FLOAT4_E2M1FN_X2 is not None:
+    TORCH_DTYPE_TO_IREE_TYPE[OCP_FLOAT4_E2M1FN_X2] = lambda: IntegerType.get_signless(8)
 
 TORCH_DTYPE_TO_SIGNED_MLIR_TYPE_ASM = {
     torch.float16: "f16",
@@ -85,6 +92,10 @@ TORCH_DTYPE_TO_SIGNED_MLIR_TYPE_ASM = {
     torch.float8_e5m2: "f8E5M2E",
     torch.float8_e5m2fnuz: "f8E5M2EFNUZ",
 }
+if OCP_FLOAT8_E8M0FNU is not None:
+    TORCH_DTYPE_TO_SIGNED_MLIR_TYPE_ASM[OCP_FLOAT8_E8M0FNU] = "ui8"
+if OCP_FLOAT4_E2M1FN_X2 is not None:
+    TORCH_DTYPE_TO_SIGNED_MLIR_TYPE_ASM[OCP_FLOAT4_E2M1FN_X2] = "ui8"
 
 SIGNED_MLIR_TYPE_ASM_TO_TORCH_DTYPE = dict(
     (v, k) for k, v in TORCH_DTYPE_TO_SIGNED_MLIR_TYPE_ASM.items()
@@ -111,6 +122,10 @@ TORCH_DTYPE_TO_IREE_TYPE_ASM = {
     torch.float8_e5m2: "f8E5M2",
     torch.float8_e5m2fnuz: "f8E5M2FNUZ",
 }
+if OCP_FLOAT8_E8M0FNU is not None:
+    TORCH_DTYPE_TO_IREE_TYPE_ASM[OCP_FLOAT8_E8M0FNU] = "i8"
+if OCP_FLOAT4_E2M1FN_X2 is not None:
+    TORCH_DTYPE_TO_IREE_TYPE_ASM[OCP_FLOAT4_E2M1FN_X2] = "i8"
 
 IREE_TYPE_ASM_TO_TORCH_DTYPE = dict(
     (v, k) for k, v in TORCH_DTYPE_TO_IREE_TYPE_ASM.items()
@@ -136,6 +151,10 @@ DTYPE_TO_ELEMENT_TYPE: dict[torch.dtype, HalElementType] = {
     torch.float8_e5m2: HalElementType.FLOAT_8_E5M2,
     torch.float8_e5m2fnuz: HalElementType.FLOAT_8_E5M2_FNUZ,
 }
+if OCP_FLOAT8_E8M0FNU is not None:
+    DTYPE_TO_ELEMENT_TYPE[OCP_FLOAT8_E8M0FNU] = HalElementType.UINT_8
+if OCP_FLOAT4_E2M1FN_X2 is not None:
+    DTYPE_TO_ELEMENT_TYPE[OCP_FLOAT4_E2M1FN_X2] = HalElementType.UINT_8
 
 
 def dtype_to_element_type(dtype) -> HalElementType:
@@ -163,6 +182,10 @@ TORCH_DTYPE_TO_NUMPY = {
     torch.float8_e5m2: np.dtype("i1"),
     torch.float8_e5m2fnuz: np.dtype("i1"),
 }
+if OCP_FLOAT8_E8M0FNU is not None:
+    TORCH_DTYPE_TO_NUMPY[OCP_FLOAT8_E8M0FNU] = np.dtype("u1")
+if OCP_FLOAT4_E2M1FN_X2 is not None:
+    TORCH_DTYPE_TO_NUMPY[OCP_FLOAT4_E2M1FN_X2] = np.dtype("u1")
 
 
 def torch_dtype_to_numpy(torch_dtype: torch.dtype) -> Any:

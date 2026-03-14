@@ -78,6 +78,38 @@ from ..tensor_traits import (
     ExternalTensorTrait,
 )
 
+
+def _dtype_is(dtype: torch.dtype, name: str) -> bool:
+    return hasattr(torch, name) and dtype == getattr(torch, name)
+
+
+def _is_byte_float_dtype(dtype: torch.dtype) -> bool:
+    return any(
+        _dtype_is(dtype, name)
+        for name in (
+            "float8_e4m3fn",
+            "float8_e5m2",
+            "float8_e4m3fnuz",
+            "float8_e5m2fnuz",
+            "float8_e8m0fnu",
+        )
+    )
+
+
+def _is_packed_byte_transport_dtype(dtype: torch.dtype) -> bool:
+    return _dtype_is(dtype, "float4_e2m1fn_x2")
+
+
+def _to_numpy_transport_array(tensor: torch.Tensor) -> np.ndarray:
+    detached = tensor.detach().contiguous().cpu()
+    if detached.dtype == torch.bfloat16:
+        return np.array(detached.view(torch.int16))
+    if _is_byte_float_dtype(detached.dtype) or _is_packed_byte_transport_dtype(
+        detached.dtype
+    ):
+        return np.array(detached.view(torch.uint8))
+    return np.array(detached)
+
 ###############################################################################
 # Configuration
 ###############################################################################
@@ -331,8 +363,7 @@ class ModuleBuilder:
                 )
             else:
                 # Emit inline initialized.
-                detached_tensor = t.detach().contiguous().cpu()
-                array = np.array(detached_tensor)
+                array = _to_numpy_transport_array(t)
                 # We know that a Numpy array is a ReadableBuffer so ignore type error.
                 contents = memoryview(array)  # type: ignore
                 blob_name = symbol_name
